@@ -24,3 +24,13 @@
 
 [新兴产业]
 /低空经济|商业航天|量子计算|创新药|quantum computing|space industry|biotech/
+
+
+[茂来光学]
+/茂来光学|茂莱光学|MLOptic|ML Optic|688502/
+
+[中国光刻机]
+/国产光刻机|中国光刻机|上海微电子|浸没式光刻|国产光刻|光刻机国产化|SMEE|Chinese lithography|China lithography|domestic lithography/
+
+[AI医药]
+/AI医药|AI制药|AI药物研发|AI医疗|人工智能制药|人工智能药物研发|AI drug discovery|AI drug development|AI biotech|AI pharmaceutical|AI healthcare/

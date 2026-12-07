@@ -4,6 +4,15 @@
 
 [WORD_GROUPS]
 
+[茂来光学]
+/茂来光学|茂莱光学|MLOptic|ML Optic|688502/
+
+[中国光刻机]
+/光刻机|光刻设备|上海微电子|浸没式光刻|国产光刻|SMEE|ASML|阿斯麦|\bEUV\b|\bDUV\b|MATCH[ -]Act|硬件技术控制多边协调法案|半导体设备出口管制|芯片制造设备|lithography|chipmaking equipment|semiconductor export controls/
+
+[AI医药]
+/AI医药|AI制药|AI药物研发|AI医疗|人工智能制药|人工智能药物研发|AI drug discovery|AI drug development|AI biotech|AI pharmaceutical|AI healthcare/
+
 [宏观与市场]
 /股市|A股|美股|港股|美联储|降息|加息|央行|通胀|关税|财政政策|stock market|Federal Reserve|interest rates|inflation|tariffs/
 
@@ -24,13 +33,3 @@
 
 [新兴产业]
 /低空经济|商业航天|量子计算|创新药|quantum computing|space industry|biotech/
-
-
-[茂来光学]
-/茂来光学|茂莱光学|MLOptic|ML Optic|688502/
-
-[中国光刻机]
-/国产光刻机|中国光刻机|上海微电子|浸没式光刻|国产光刻|光刻机国产化|SMEE|Chinese lithography|China lithography|domestic lithography/
-
-[AI医药]
-/AI医药|AI制药|AI药物研发|AI医疗|人工智能制药|人工智能药物研发|AI drug discovery|AI drug development|AI biotech|AI pharmaceutical|AI healthcare/

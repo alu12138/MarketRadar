@@ -202,6 +202,34 @@ def split_content_into_batches(
         else:
             max_bytes = sizes.get("default", 4000)
 
+    # Feishu: combine keyword-matched Chinese headlines into one section.
+    if format_type == "feishu":
+        import re
+
+        grouped = {}
+        seen = set()
+        for stat in list(report_data.get("stats", [])) + list(rss_items or []):
+            word = stat["word"]
+            for item in stat.get("titles", []):
+                title = item.get("title", "").strip()
+                headline = title.rsplit(" - ", 1)[0]
+                if not re.search(r"[\u3400-\u9fff]", headline):
+                    continue
+                key = (word, headline)
+                if key in seen:
+                    continue
+                seen.add(key)
+                group = grouped.setdefault(word, {"word": word, "count": 0, "titles": []})
+                group["titles"].append(item)
+                group["count"] += 1
+        priority = {"茂来光学": 0, "中国光刻机": 1, "AI医药": 2}
+        report_data = dict(report_data, stats=sorted(
+            grouped.values(), key=lambda stat: (priority.get(stat["word"], 3), -stat["count"])
+        ))
+        rss_items = None
+        rss_new_items = None
+        region_order = [region for region in region_order if region != "rss"]
+
     batches = []
 
     total_hotlist_count = sum(
@@ -260,7 +288,7 @@ def split_content_into_batches(
     search_new_count = sum(len(stat.get("titles", [])) for stat in (search_new_items or []))
     total_new = new_count + rss_new_count + search_new_count
     total_news_line = f"{b_s}总新闻：{b_e} {total_titles} 条"
-    if total_new > 0:
+    if total_new > 0 and format_type != "feishu":
         if search_new_count > 0:
             total_news_line += f"（新增 热榜 {new_count} + RSS {rss_new_count} + 搜索 {search_new_count}）"
         else:
@@ -271,10 +299,11 @@ def split_content_into_batches(
     hotlist_info = f"{b_s}热榜：{b_e} {total_hotlist_count}/{hotlist_total}"
     if platform_total > 0:
         hotlist_info += f"（平台 {platform_success}/{platform_total}）"
-    base_header += f"{hotlist_info}\n"
+    if format_type != "feishu":
+        base_header += f"{hotlist_info}\n"
 
     # 3. RSS
-    if rss_source_total > 0:
+    if rss_source_total > 0 and format_type != "feishu":
         rss_info = f"{b_s}RSS：{b_e} {rss_matched}/{rss_total_items}（源 {rss_source_success}/{rss_source_total}）"
         base_header += f"{rss_info}\n"
 
@@ -371,7 +400,7 @@ def split_content_into_batches(
             base_footer += f"\n_TrendRadar 发现新版本 *{update_info['remote_version']}*，当前 *{update_info['current_version']}_"
 
     # 根据 display_mode 选择统计标题
-    stats_title = "热点词汇统计" if display_mode == "keyword" else "热点新闻统计"
+    stats_title = "关注关键词资讯" if format_type == "feishu" else ("热点词汇统计" if display_mode == "keyword" else "热点新闻统计")
     stats_header = ""
     if report_data["stats"]:
         if format_type in ("wework", "bark"):

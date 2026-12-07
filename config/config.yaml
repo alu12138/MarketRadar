@@ -145,6 +145,36 @@ rss:
       name: "Google News US Markets"
       url: "https://news.google.com/rss/search?q=stock+market+when%3A1d&hl=en-US&gl=US&ceid=US%3Aen"
 
+    - id: "maolai-cn"
+      name: "茂来光学 中文"
+      url: "https://news.google.com/rss/search?q=(%22%E8%8C%82%E6%9D%A5%E5%85%89%E5%AD%A6%22%20OR%20%22688502%22)%20when%3A7d&hl=zh-CN&gl=CN&ceid=CN%3Azh-Hans"
+      max_age_days: 7
+
+    - id: "maolai-en"
+      name: "茂来光学 英文"
+      url: "https://news.google.com/rss/search?q=(%22MLOptic%22%20OR%20%22ML%20Optic%22)%20when%3A7d&hl=en-US&gl=US&ceid=US%3Aen"
+      max_age_days: 7
+
+    - id: "lithography-cn"
+      name: "光刻机政策 中文"
+      url: "https://news.google.com/rss/search?q=(%E5%85%89%E5%88%BB%E6%9C%BA%20OR%20MATCH%E6%B3%95%E6%A1%88%20OR%20%E9%98%BF%E6%96%AF%E9%BA%A6)%20when%3A7d&hl=zh-CN&gl=CN&ceid=CN%3Azh-Hans"
+      max_age_days: 7
+
+    - id: "lithography-en"
+      name: "光刻机政策 英文"
+      url: "https://news.google.com/rss/search?q=(%22MATCH%20Act%22%20OR%20(lithography%20China)%20OR%20(ASML%20export%20controls))%20when%3A7d&hl=en-US&gl=US&ceid=US%3Aen"
+      max_age_days: 7
+
+    - id: "ai-pharma-cn"
+      name: "AI医药 中文"
+      url: "https://news.google.com/rss/search?q=(AI%E5%88%B6%E8%8D%AF%20OR%20AI%E5%8C%BB%E8%8D%AF%20OR%20%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E8%8D%AF%E7%89%A9%E7%A0%94%E5%8F%91)%20when%3A7d&hl=zh-CN&gl=CN&ceid=CN%3Azh-Hans"
+      max_age_days: 7
+
+    - id: "ai-pharma-en"
+      name: "AI医药 英文"
+      url: "https://news.google.com/rss/search?q=(%22AI%20drug%20discovery%22%20OR%20%22AI%20drug%20development%22%20OR%20%22AI%20pharmaceutical%22)%20when%3A7d&hl=en-US&gl=US&ceid=US%3Aen"
+      max_age_days: 7
+
     # 自定义源示例
     # - id: "custom-feed"
     #   name: "自定义源"

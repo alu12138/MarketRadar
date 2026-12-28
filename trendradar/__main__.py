@@ -1915,6 +1915,19 @@ class NewsAnalyzer:
             print(f"HTML报告已生成: {html_file}")
             print(f"最新报告已更新: output/html/latest/{self.report_mode}.html")
 
+        # MarketRadar：独立热度统计（不影响原新闻推送）
+        if schedule.collect and self.report_mode == "current" and self.ctx.display_mode == "keyword" and os.environ.get("MARKET_RADAR_HEAT_STATE"):
+            from trendradar.market_heat import run_heat_monitor
+
+            expected_rss = sum(1 for feed in self.ctx.rss_feeds if feed.get("enabled", True)) if self.ctx.rss_enabled else 0
+            run_heat_monitor(
+                stats, rss_items,
+                [g.get("display_name") or g["group_key"] for g in word_groups],
+                len(failed_ids or []), len(current_platform_ids),
+                self._rss_source_failed if self._rss_source_total else expected_rss,
+                self._rss_source_total or expected_rss,
+            )
+
         # 发送通知
         if mode_strategy["should_send_notification"]:
             # standalone_data/rss/search 已在分析流水线中翻译，直接复用

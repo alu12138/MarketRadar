@@ -13,6 +13,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   crawl:
@@ -65,6 +66,30 @@ jobs:
             exit 1
           fi
 
+      - name: Test heat alert rules
+        if: github.ref_name == 'master' && github.run_attempt == 1
+        id: heat_test
+        continue-on-error: true
+        run: uv run python -m unittest discover -s tests -p test_market_radar_heat.py -v
+
+      - name: Restore heat history
+        if: steps.heat_test.outcome == 'success'
+        id: heat_restore
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p market-radar-state
+          previous=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=market-radar-heat-state&per_page=100" --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "master")] | sort_by(.created_at) | last | .workflow_run.id // empty')
+          if [[ -n "$previous" ]]; then
+            gh run download "$previous" -R "$GITHUB_REPOSITORY" -n market-radar-heat-state -D market-radar-state
+            test -s market-radar-state/heat.json
+            echo "Heat history restored from run $previous"
+          else
+            echo "No existing heat history; starting baseline"
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
       - name: Run crawler
         if: success()
         env:
@@ -99,6 +124,7 @@ jobs:
           S3_ENDPOINT_URL: ${{ secrets.S3_ENDPOINT_URL }}
           S3_REGION: ${{ secrets.S3_REGION }}
           GITHUB_ACTIONS: true
+          MARKET_RADAR_HEAT_STATE: ${{ steps.heat_restore.outputs.ready == 'true' && 'market-radar-state/heat.json' || '' }}
         run: uv run python -m trendradar
 
       # --------------------------------------------------------------------------------
@@ -111,6 +137,16 @@ jobs:
       #   - CLOUDFLARE_PROJECT_NAME  Cloudflare Pages 项目名（需提前在 Dashboard 创建）
       # 配置教程详见 README「自动部署到 Cloudflare Pages」章节。
       # --------------------------------------------------------------------------------
+      - name: Save heat history
+        if: steps.heat_restore.outputs.ready == 'true' && hashFiles('market-radar-state/heat.json') != ''
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-radar-heat-state
+          path: market-radar-state/heat.json
+          retention-days: 7
+          if-no-files-found: error
+
       - name: Upload current report
         if: success()
         uses: actions/upload-artifact@v4

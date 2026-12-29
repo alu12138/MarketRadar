@@ -179,15 +179,20 @@ def run_heat_monitor(stats, rss_stats, configured_groups, failed_count, platform
         now = int(datetime.now(timezone.utc).timestamp())
         complete = (platform_total + rss_total > 0 and
                     (platform_total - failed_count + rss_total - rss_failed) / (platform_total + rss_total) >= 0.75)
+        print(f'[热度] 来源覆盖 {platform_total + rss_total - failed_count - rss_failed}/{platform_total + rss_total}，'
+              f'距上次统计 {(now - state["last"]) // 60 if state["last"] else 0} 分钟')
         state, result, status = evaluate(state, stats, rss_stats, configured_groups, now, complete)
         if not result:
             print('[热度] ' + status)
             return
         messages, marks, digest = result
+        state.pop('heat_delivery_failed', None)
         if messages and send('\n\n'.join(messages) + '\n\n热度仅代表资讯变化，不构成买卖建议。'):
             state['alerts'].update(marks)
             if digest:
                 state['daily'] = digest
+        elif messages:
+            state['heat_delivery_failed'] = True
         f.parent.mkdir(parents=True, exist_ok=True)
         tmp = f.with_suffix('.tmp')
         tmp.write_text(json.dumps(state, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
